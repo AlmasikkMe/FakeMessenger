@@ -13,7 +13,7 @@ public class MessagesRepository : BaseCollectionRepository<Message>
 
         int index = 0;
         
-        for (int i = _items.Count - 1; i > 0; i--)
+        for (int i = _items.Count - 1; i >= 0; i--)
         {
             if (_items[i].DateTime <= item.DateTime)
             {

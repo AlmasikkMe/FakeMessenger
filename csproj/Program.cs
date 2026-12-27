@@ -1,8 +1,10 @@
 ﻿using FakeMessenger.Services;
 using FakeMessenger.Core.Repositories;
 using FakeMessenger.FileRepository.Xml;
-using FakeMessenger.UI.ConsoleUI;
 using FakeMessenger.UI;
+#if WINDOWS
+using FakeMessenger.UI.WpfUI;
+#endif
 
 try
 {
@@ -14,7 +16,7 @@ try
 
     Messenger messenger = new(xmlFileRepository, usersRepository, chatsRepository);
 
-    IUserInterface userInterface = new ConsoleUI(messenger);
+    IUserInterface userInterface = new FakeMessenger.UI.ConsoleUI.ConsoleUI(messenger);
 
     userInterface.Run();
 }
