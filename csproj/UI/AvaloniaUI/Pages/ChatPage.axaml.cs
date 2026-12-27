@@ -45,6 +45,8 @@ public partial class ChatPage : ContentPage
     private void ChatPage_Loaded(object? sender, RoutedEventArgs e)
     {
         ChatTitleTextBlock.Text = _chat.Name;
+        MessageDatePicker.SelectedDate = DateTime.Now.Date;
+        MessageTimeBox.Text = DateTime.Now.ToString("HH:mm:ss");
 
         _chat.MessagesRepository.CollectionChanged -= MessagesRepository_CollectionChanged;
         _chat.MessagesRepository.CollectionChanged += MessagesRepository_CollectionChanged;
@@ -82,6 +84,11 @@ public partial class ChatPage : ContentPage
     {
         User sender = _chat.MembersRepository.Get().First(u => u.FullName == MessageSenderComboBox.SelectedItem.ToString());
         string text = MessageTextBox.Text.Trim();
+        
+        DateTime dateTime = DateTime.Now;
+        if (MessageDatePicker.SelectedDate is DateTime date) dateTime = date;
+        if (TimeSpan.TryParseExact(MessageTimeBox.Text, @"hh\:mm\:ss", null, out var time)) dateTime = dateTime.Date + time;
+
         if (text.IsWhiteSpace())
         {
             return;
@@ -89,13 +96,13 @@ public partial class ChatPage : ContentPage
 
         if (_editing is null)
         {
-            _appService.SendMessage(sender, _chat, text); //, dateTime: MessageDateTimePicker.Value);
+            _appService.SendMessage(sender, _chat, text, dateTime: dateTime);
         }
         else
         {
             _editing.Text = text;
             _editing.Sender = sender;
-            // _editing.DateTime = MessageDateTimePicker.Value ?? DateTime.Now;
+            _editing.DateTime = dateTime;
             _editing = null;
         }
 
@@ -129,7 +136,9 @@ public partial class ChatPage : ContentPage
             _editing = message;
             MessageTextBox.Text = message.Text;
             MessageSenderComboBox.SelectedItem = message.Sender.FirstName;
-            // MessageDateTimePicker.Value = message.DateTime;
+            MessageDatePicker.SelectedDate = message.DateTime.Date;
+            MessageTimeBox.Text = message.DateTime.ToString("HH:mm:ss");
+
         }
     }
 

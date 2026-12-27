@@ -63,10 +63,20 @@
         </Grid.ColumnDefinitions>
         <TextBox x:Name="MessageTextBox" Padding="5" FontSize="14" KeyDown="MessageTextBox_KeyDown" />
         <ComboBox Grid.Column="1" x:Name="MessageSenderComboBox" Margin="10,0,0,0" Padding="5" />
-        <!-- <xctk:DateTimePicker x:Name="MessageDateTimePicker" Grid.Column="2" Margin="10,0,0,0"
-                              Format="Custom" FormatString="d.MM.yyyy H:mm:ss"
-                              TimeFormat="Custom" TimeFormatString="H:mm:ss" 
-                              ShowButtonSpinner="False" /> -->
+        
+        <StackPanel Grid.Column="2" Margin="10,0,0,0" Orientation="Horizontal" Spacing="6">
+            <CalendarDatePicker x:Name="MessageDatePicker"
+                                SelectedDateFormat="Custom"
+                                CustomDateFormatString="d.MM.yyyy"
+                                PlaceholderText="Дата" />
+
+            <MaskedTextBox x:Name="MessageTimeBox"
+                        Mask="00:00:00"
+                        Width="85"
+                        HorizontalContentAlignment="Center"
+                        Text="12:00:00" />
+        </StackPanel>
+
         <Button Grid.Column="3" Content="Отправить" Click="Send_Click" Margin="10,0,0,0" Padding="15,5" />
     </Grid>
   </Grid>
