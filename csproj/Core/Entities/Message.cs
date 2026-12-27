@@ -2,44 +2,10 @@
 
 namespace FakeMessenger.Core.Entities;
 
-public class Message(User sender) : INotifyPropertyChanged
+public struct Message(User sender)
 {
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    public User Sender 
-    { 
-        get; 
-        set 
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new(nameof(Sender))); 
-        }
-    } = sender;
-    public string Text 
-    {
-        get;
-        set
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new(nameof(Text)));
-        }
-    } = "";
-    public string Type
-    {
-        get;
-        set
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new(nameof(Type)));
-        }
-    } = "text";
-    public DateTime DateTime 
-    { 
-        get; 
-        set
-        {
-            field = value;
-            PropertyChanged?.Invoke(this, new(nameof(DateTime)));
-        } 
-    } = DateTime.Now;
+    public User Sender = sender;
+    public string Text = "";
+    public string Type = "text";
+    public DateTime DateTime = DateTime.Now;
 }

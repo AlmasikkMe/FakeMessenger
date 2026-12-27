@@ -1,6 +1,6 @@
 ﻿namespace FakeMessenger.Core.Entities;
 
-public class User
+public struct User
 {
     public User(string username, string firstName, string lastName = "")
     {
