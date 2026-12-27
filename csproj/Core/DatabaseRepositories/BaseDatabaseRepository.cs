@@ -13,45 +13,47 @@ public abstract class BaseDatabaseRepository<T> : IDatabaseRepository<T>
     }
 
     protected abstract void InitDatabase();
-    public abstract T? GetValue(string key);
+    
+    public abstract bool TryGetValue(string key, out T value);
     public abstract IEnumerable<string> EnumerateKeys();
-    public abstract void Remove(T item);
 
-    protected abstract void AddValue(T value);
-    protected abstract void RemoveValue(string key);
-    protected abstract void ClearValues();
+    protected abstract void AddToDatabase(T value);
+    protected abstract void ClearDatabase();
+    protected abstract void DeleteFromDatabase(string key);
 
     public virtual void Add(T item)
     {
+        AddToDatabase(item);
+
         NotifyCollectionChangedEventArgs eventArgs = new(
             NotifyCollectionChangedAction.Add, 
             item,
             EnumerateKeys().ToList().Count
         );
 
-        AddValue(item);
-
         CollectionChangedInvoke(eventArgs);
     }
 
-    protected void Remove(T item, string key)
+    public virtual void Remove(string key)
     {   
         int index = EnumerateKeys().ToList().IndexOf(key);
+
+        if (!TryGetValue(key, out T value)) return;
+
+        DeleteFromDatabase(key);
         
         NotifyCollectionChangedEventArgs eventArgs = new(
             NotifyCollectionChangedAction.Remove, 
-            item,
+            value,
             index
         );
-
-        RemoveValue(key);
 
         CollectionChangedInvoke(eventArgs);
     }
 
-    public void Clear()
+    public virtual void Clear()
     {
-        ClearValues();
+        ClearDatabase();
 
         NotifyCollectionChangedEventArgs eventArgs = new(
             NotifyCollectionChangedAction.Reset

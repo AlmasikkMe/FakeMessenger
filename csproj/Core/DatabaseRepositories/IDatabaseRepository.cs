@@ -6,10 +6,10 @@ public interface IDatabaseRepository<T>
 {
     event NotifyCollectionChangedEventHandler CollectionChanged;
     
-    T? GetValue(string key);
+    bool TryGetValue(string key, out T value);
     IEnumerable<string> EnumerateKeys();
 
     void Add(T element);
-    void Remove(T element);
+    void Remove(string key);
     void Clear();
 }

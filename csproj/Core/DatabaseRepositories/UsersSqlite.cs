@@ -26,7 +26,7 @@ public class UsersRepository : BaseDatabaseRepository<User>
         command.ExecuteNonQuery();
     }
 
-    public override User? GetValue(string username)
+    public override bool TryGetValue(string username, out User user)
     {
         using SqliteConnection connection = new(_connectionString);
         connection.Open();
@@ -41,9 +41,14 @@ public class UsersRepository : BaseDatabaseRepository<User>
             string firstName = reader.GetString(0);
             string lastName = reader.GetString(1);
 
-            return new(username, firstName, lastName) { IsDeleted = reader.GetBoolean(2) };
+            user = new(username, firstName, lastName) { IsDeleted = reader.GetBoolean(2) };
+            return true;
         }
-        else return null;
+        else
+        {
+            user = default;
+            return false;
+        }
     }
 
     public override IEnumerable<string> EnumerateKeys()
@@ -61,7 +66,7 @@ public class UsersRepository : BaseDatabaseRepository<User>
         }
     }
 
-    protected override void AddValue(User user)
+    protected override void AddToDatabase(User user)
     {
         using SqliteConnection connection = new(_connectionString);
         connection.Open();
@@ -79,7 +84,7 @@ public class UsersRepository : BaseDatabaseRepository<User>
         command.ExecuteNonQuery();
     }
 
-    protected override void RemoveValue(string username)
+    protected override void DeleteFromDatabase(string username)
     {
         using SqliteConnection connection = new(_connectionString);
         connection.Open();
@@ -90,13 +95,8 @@ public class UsersRepository : BaseDatabaseRepository<User>
 
         command.ExecuteNonQuery();
     }
-
-    public override void Remove(User item)
-    {
-        base.Remove(item, item.Username);
-    }
     
-    protected override void ClearValues()
+    protected override void ClearDatabase()
     {
         using SqliteConnection connection = new(_connectionString);
         connection.Open();
