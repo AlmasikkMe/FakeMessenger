@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using Avalonia.Input;
 using FakeMessenger.Core.Repositories;
 
 namespace FakeMessenger.Core.Entities;
@@ -30,6 +31,9 @@ public struct Chat
 
     public UsersRepository MembersRepository = new();
     public MessagesRepository MessagesRepository = new();
+
+    public List<string> MembersUsernames;
+    public List<string> MessagesIds;
 
     public Chat(string chatName, string name)
     {
