@@ -6,7 +6,7 @@ namespace FakeMessenger.FileRepository.Xml;
 
 public class XmlSerializer
 {
-    public XDocument SerializeMessenger(Messenger messenger) =>
+    public XDocument SerializeMessenger(ICollectionMessenger messenger) =>
         new(new XElement("_messenger",
             SerializeUser(messenger.User),
             new XElement("Contacts", from u in messenger.ContactsRopository.Get() select SerializeUser(u)),
@@ -47,7 +47,7 @@ public class XmlSerializer
         xElement.Element(name)?.Value ??
         throw DeserializeFailed(name, location);
 
-    public void DeserializeMessenger(XDocument doc, ref Messenger messenger, IEnumerable<string> locations)
+    public void DeserializeMessenger(XDocument doc, ref ICollectionMessenger messenger, IEnumerable<string> locations)
     {
         User user;
         List<User> contacts;

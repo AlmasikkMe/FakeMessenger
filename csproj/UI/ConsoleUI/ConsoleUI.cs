@@ -23,11 +23,11 @@ public class ConsoleUI : IUserInterface
         { "gift",         ("🎁", "Подарок",             false, false) },
     };
 
-    private Messenger _messenger;
+    private ICollectionMessenger _messenger;
 
     public string ExitCommand = "/";
 
-    public ConsoleUI(Messenger messenger)
+    public ConsoleUI(ICollectionMessenger messenger)
     {
         _messenger = messenger;
     }

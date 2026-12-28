@@ -13,9 +13,9 @@ internal sealed class MessengerService : IAppService
     public ObservableCollection<Chat> Chats { get; private set; }
     public ObservableCollection<User> Contacts { get; private set; }
 
-    private Messenger _messenger;
+    private ICollectionMessenger _messenger;
 
-    internal MessengerService(Messenger messenger)
+    internal MessengerService(ICollectionMessenger messenger)
     {
         _messenger = messenger;
 

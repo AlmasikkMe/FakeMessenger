@@ -6,7 +6,7 @@ namespace FakeMessenger.Services;
 public class Messenger(FileRepository.FileRepository fileRepos,
                        IDatabaseRepository<User> contactsRepos,
                        IDatabaseRepository<Chat> chatRepos,
-                       User? user = null)
+                       User? user = null) : IDatabaseMessenger
 {
     public User User { get; } = user ?? new("@FakeChat", "Вы");
     public IDatabaseRepository<User> ContactsRopository { get; } = contactsRepos;

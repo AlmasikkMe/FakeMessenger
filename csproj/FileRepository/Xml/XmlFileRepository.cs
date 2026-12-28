@@ -9,8 +9,8 @@ public class XmlFileRepository(XmlSerializer serializer) : FileRepository
     private XmlSerializer Serializer { get; set; } = serializer;
     public List<FileInfo> OldSaveFiles { get; set; } = [new("Save.Messager.xml")];
     override public FileInfo SaveFile { get; set; } = new("Messenger.Save.xml");
-    override public void Save(Messenger messenger) => Serializer.SerializeMessenger(messenger).Save(SaveFile.FullName);
-    override public void Load(ref Messenger messenger)
+    override public void Save(ICollectionMessenger messenger) => Serializer.SerializeMessenger(messenger).Save(SaveFile.FullName);
+    override public void Load(ref ICollectionMessenger messenger)
     {
         if (!SaveFile.Exists) RenameOldFile();
 

@@ -14,7 +14,7 @@ try
     UsersRepository usersRepository = new();
     ChatsRepository chatsRepository = new();
 
-    Messenger messenger = new(xmlFileRepository, usersRepository, chatsRepository);
+    ICollectionMessenger messenger = new(xmlFileRepository, usersRepository, chatsRepository);
 
     IUserInterface userInterface = new FakeMessenger.UI.ConsoleUI.ConsoleUI(messenger);
 

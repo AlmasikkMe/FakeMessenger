@@ -4,9 +4,9 @@ namespace FakeMessenger.UI.WpfUI;
 
 public class WpfUI : IUserInterface
 {
-    Messenger _messenger;
+    ICollectionMessenger _messenger;
     
-    public WpfUI(Messenger messenger)
+    public WpfUI(ICollectionMessenger messenger)
     {
         _messenger = messenger;
     }

@@ -11,7 +11,7 @@ public class AvaloniaUI : IUserInterface
     IAppService _appService;
     INavigation _navigation;
 
-    public AvaloniaUI(Messenger messenger)
+    public AvaloniaUI(ICollectionMessenger messenger)
     {
         _appService = new MessengerService(messenger);
         _navigation = new NavigationPage()
