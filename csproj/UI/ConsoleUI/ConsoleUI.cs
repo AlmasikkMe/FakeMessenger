@@ -23,11 +23,11 @@ public class ConsoleUI : IUserInterface
         { "gift",         ("🎁", "Подарок",             false, false) },
     };
 
-    private ICollectionMessenger _messenger;
+    private IDatabaseMessenger _messenger;
 
     public string ExitCommand = "/";
 
-    public ConsoleUI(ICollectionMessenger messenger)
+    public ConsoleUI(IDatabaseMessenger messenger)
     {
         _messenger = messenger;
     }
@@ -80,10 +80,8 @@ public class ConsoleUI : IUserInterface
             { "Создать контакт", NewContact },
             { "Создать группу", NewGroup },
             { "Перейти в чат", () => ChatCommandMenu(ChooseChat()) },
-            { "Удалить чат", () => _messenger.ChatsRepository.Remove(ChooseChat("Выберите чат для удаления")) },
-            { "Удалить контакт", () => _messenger.ContactsRopository.Remove(ChooseContact("Выберите контакт для удаления")) },
-            { "Сохранить",  Save },
-            { "Загрузить", Load },
+            { "Удалить чат", () => _messenger.ChatsRepository.Remove(ChooseChat("Выберите чат для удаления").ChatName) },
+            { "Удалить контакт", () => _messenger.ContactsRopository.Remove(ChooseContact("Выберите контакт для удаления", excludedUsernames: null).Username) },
             { "Создать чат с контактом", CreateContactChat },
 #if WINDOWS
             { "Перейти в WpfUI-режим",  OpenWpf },
@@ -185,7 +183,7 @@ public class ConsoleUI : IUserInterface
             User contact = ChooseContact("Добавьте члена группы", members);
             members.Add(contact);
 
-            if (_messenger.ContactsRopository.Get().Count == members.Count) isChooseMembers = false;
+            if (_messenger.ContactsRopository.EnumerateKeys().Count() == members.Count) isChooseMembers = false;
 
             bool isYNDialog = true;
             while (isChooseMembers && isYNDialog)
@@ -221,14 +219,15 @@ public class ConsoleUI : IUserInterface
     private Chat ChooseChat(string message = "Выберите чат", List<Chat>? excludedChats = null)
     {
         List<string> chatsNames = _messenger.ChatsRepository
-                                            .Get()
-                                            .Select(c => c.ChatName)
+                                            .EnumerateKeys()
                                             .ToList();
 
         string chatName = new SearchDialog(chatsNames, message).Show();
-        return _messenger.ChatsRepository.Get().First(c => c.ChatName == chatName);
+        if (_messenger.ChatsRepository.TryGetValue(chatName, out Chat chat)) return chat;
+        else throw new KeyNotFoundException($"Чат с именем \"{chatName}\" не найден.");
     }
 
+    [Obsolete("Передавайте список Username вместо передачи списка пользователей напрямую")]
     private User ChooseUser(List<User> users, string message = "Выбурите контакт")
     {
         List<string> usernames = users.Where(u => !u.IsDeleted)
@@ -239,14 +238,34 @@ public class ConsoleUI : IUserInterface
 
         if (username == _messenger.User.Username) return _messenger.User;
 
-        return _messenger.ContactsRopository.Get().First(u => u.Username == username);
+        if (_messenger.ContactsRopository.TryGetValue(username, out User user)) return user;
+        else throw new KeyNotFoundException($"Контакт с именем \"{username}\" не найден.");
     }
 
+    private User ChooseUser(List<string> usernames, string message = "Выберите контакт")
+    {
+        string username = new SearchDialog(usernames, message).Show();
+
+        if (username == _messenger.User.Username) return _messenger.User;
+
+        if (_messenger.ContactsRopository.TryGetValue(username, out User user)) return user;
+        else throw new KeyNotFoundException($"Контакт с именем \"{username}\" не найден.");
+    }
+
+    private User ChooseContact(string message = "Выберите контакт", List<string>? excludedUsernames = null)
+    {
+        return ChooseUser(_messenger.ContactsRopository
+                                    .EnumerateKeys()
+                                    .Except(excludedUsernames ?? [])
+                                    .ToList());
+    }
+    
+    [Obsolete("Передавайте список исключенных Username вместо передачи списка пользователей напрямую")]
     private User ChooseContact(string message = "Выберите контакт", List<User>? excludedUsers = null)
     {
         return ChooseUser(_messenger.ContactsRopository
-                                    .Get()
-                                    .Except(excludedUsers ?? [])
+                                    .EnumerateKeys()
+                                    .Except(excludedUsers?.Select(u => u.Username) ?? [])
                                     .ToList());
     }
 
@@ -281,7 +300,7 @@ public class ConsoleUI : IUserInterface
             if (dateTime == DateTime.MinValue) dateTime = DateTime.Now;
         }
 
-        Message message = new(sender) {
+        Message message = new((User)sender) {
             Text = text,
             Type = type, 
             DateTime = dateTime ?? DateTime.Now
@@ -304,9 +323,11 @@ public class ConsoleUI : IUserInterface
 
     public void CreateContactChat()
     {
-        User contact = ChooseContact(excludedUsers: _messenger.ContactsRopository
-                                                              .Get()
-                                                              .Where(u => _messenger.ChatsRepository.Get().Any(c => c.ChatName == u.Username))
+        User contact = ChooseContact(excludedUsernames: _messenger.ContactsRopository
+                                                              .EnumerateKeys()
+                                                              .Where(username => _messenger.ChatsRepository
+                                                                                           .EnumerateKeys()
+                                                                                           .Any(chatName => chatName == username))
                                                               .ToList());
 
         Chat chat = new(contact.Username, contact.FullName);
@@ -314,22 +335,6 @@ public class ConsoleUI : IUserInterface
         chat.MembersRepository.Add(_messenger.User);
 
         _messenger.ChatsRepository.Add(chat);
-    }
-
-    public void Save()
-    {
-        _messenger.FileRepository.Save(_messenger);
-        Console.WriteLine($"Сохранено в xml файл");
-
-        Console.ReadKey(true);
-    }
-
-    public void Load()
-    {
-        _messenger.FileRepository.Load(ref _messenger);
-        Console.WriteLine("Загружено из xml файла");
-
-        Console.ReadKey(true);
     }
 
     public void OpenAvalonia()
