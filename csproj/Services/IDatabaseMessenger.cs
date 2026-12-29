@@ -8,5 +8,4 @@ public interface IDatabaseMessenger
     public User User { get; }
     public IDatabaseRepository<User> ContactsRopository { get; }
     public IDatabaseRepository<Chat> ChatsRepository { get; }
-    public FileRepository.FileRepository FileRepository { get; }
 }
