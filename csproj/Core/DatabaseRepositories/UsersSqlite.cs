@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace FakeMessenger.Core.DatabaseRepositories;
 
-public class UsersRepository : BaseDatabaseRepository<User>
+public class UsersSqlite : BaseDatabaseRepository<User>
 {
     private const string _connectionString = "Data Source=users.db";
 
