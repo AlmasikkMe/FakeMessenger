@@ -39,16 +39,12 @@ public partial class ChatSelectionPage : ContentPage
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
-        _appService?.Save();
+        
     }
 
     private void Load_Click(object sender, RoutedEventArgs e)
     {
-        try { _appService?.Load(); }
-        catch (Exception ex)
-        { 
-            // MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        
     }
 
     private void ChatDelete_Click(object sender, RoutedEventArgs e)

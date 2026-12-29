@@ -19,6 +19,4 @@ public interface IAppService
     void SendMessage(User sender, Chat chat, string text, string type = "text", DateTime? dateTime = null);
     void RemoveChat(Chat chat);
     void RemoveContact(User contact);
-    void Save();
-    void Load();
 }
