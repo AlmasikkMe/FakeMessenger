@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using Avalonia.Input;
+using FakeMessenger.Core.DatabaseRepositories;
 using FakeMessenger.Core.Repositories;
 
 namespace FakeMessenger.Core.Entities;
@@ -29,15 +30,12 @@ public struct Chat
         set => field = !value.IsWhiteSpace() ? value.Trim() : throw new ArgumentException("Название чата не может быть пустым");
     }
 
-    public UsersRepository MembersRepository = new();
-    public MessagesRepository MessagesRepository = new();
-
-    public List<string> MembersUsernames;
-    public List<string> MessagesIds;
+    public MessagesSqlite MessagesRepository { get; }
 
     public Chat(string chatName, string name)
     {
         ChatName = chatName;
         Name = name;
+        MessagesRepository = new($"chats/{ChatName}");
     }
 }
