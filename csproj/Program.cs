@@ -1,5 +1,6 @@
 ﻿using FakeMessenger.Services;
 using FakeMessenger.Core.Repositories;
+using FakeMessenger.Core.DatabaseRepositories;
 using FakeMessenger.FileRepository.Xml;
 using FakeMessenger.UI;
 #if WINDOWS
@@ -10,11 +11,10 @@ try
 {
     XmlSerializer xmlSerializer = new();
 
-    XmlFileRepository xmlFileRepository = new(xmlSerializer);
-    UsersRepository usersRepository = new();
-    ChatsRepository chatsRepository = new();
+    UsersSqlite usersRepository = new();
+    ChatsSqlite chatsRepository = new();
 
-    ICollectionMessenger messenger = new(xmlFileRepository, usersRepository, chatsRepository);
+    IDatabaseMessenger messenger = new Messenger(usersRepository, chatsRepository);
 
     IUserInterface userInterface = new FakeMessenger.UI.ConsoleUI.ConsoleUI(messenger);
 
