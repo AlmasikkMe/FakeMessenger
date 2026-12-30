@@ -80,7 +80,7 @@ public partial class CreateChatPage : ContentPage
 
         try
         {
-            _appService?.CreateGroup(chatName, groupName, members);
+            _appService?.CreateGroup(chatName, groupName, members.Select(u => u.Username).ToList());
             _navigation?.PopAsync();
         }
         catch (Exception ex)
