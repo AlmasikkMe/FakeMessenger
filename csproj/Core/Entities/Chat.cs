@@ -31,11 +31,15 @@ public struct Chat
     }
 
     public MessagesSqlite MessagesRepository { get; }
+    public ChatMembersSqlite MembersRepository { get; }
 
     public Chat(string chatName, string name)
     {
         ChatName = chatName;
         Name = name;
-        MessagesRepository = new($"chats/{ChatName}");
+        
+        string filePath = Path.Combine("chats", $"{chatName}.db");
+        MessagesRepository = new(filePath);
+        MembersRepository = new(filePath);
     }
 }
