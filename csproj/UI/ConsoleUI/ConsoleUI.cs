@@ -298,7 +298,8 @@ public class ConsoleUI : IUserInterface
             if (dateTime == DateTime.MinValue) dateTime = DateTime.Now;
         }
 
-        Message message = new((User)sender) {
+        Message message = new() {
+            Sender = (User)sender,
             Text = text,
             Type = type, 
             DateTime = dateTime ?? DateTime.Now

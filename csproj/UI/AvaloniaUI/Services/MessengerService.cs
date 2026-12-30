@@ -107,7 +107,8 @@ internal sealed class MessengerService : IAppService
     public void SendMessage(string senderUsername, Chat chat, string text, string type = "text", DateTime? dateTime = null)
     {
         _messenger.ContactsRopository.TryGetValue(senderUsername, out User sender);
-        Message message = new(sender) {
+        Message message = new() {
+            Sender = sender,
             Text = text,
             Type = type,
             DateTime = dateTime ?? DateTime.Now
