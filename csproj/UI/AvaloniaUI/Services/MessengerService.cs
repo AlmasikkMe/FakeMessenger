@@ -115,6 +115,10 @@ internal sealed class MessengerService : IAppService
 
         chat.MessagesRepository.Add(message);
     }
+    public void RemoveMessage(Message message, Chat chat)
+    {
+        chat.MessagesRepository.Remove(message.Guid.ToString());
+    }
     public void RemoveChat(string chatName)
     {
         _messenger.ChatsRepository.Remove(chatName);

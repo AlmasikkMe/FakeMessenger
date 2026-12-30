@@ -18,6 +18,7 @@ public interface IAppService
     void CreateGroup(string chatName, string groupName, List<string> membersUsernames);
     void CreatePersonalChat(User contact);
     void SendMessage(string senderUsername, Chat chat, string text, string type = "text", DateTime? dateTime = null);
+    void RemoveMessage(Message message, Chat chat);
     void RemoveChat(string chatname);
     void RemoveContact(string username);
 }
