@@ -30,28 +30,6 @@ public class ChatsSqlite : BaseDatabaseRepository<Chat>
 
             chat = new(chatname, name);
 
-            using SqliteCommand MembersGetCommand = connection.CreateCommand();
-            MembersGetCommand.CommandText = """
-                SELECT Username FROM members;
-                """;
-            
-            using SqliteDataReader MembersReader = MembersGetCommand.ExecuteReader();
-            while (MembersReader.Read())
-            {
-                chat.MembersUsernames.Add(MembersReader.GetString(0));
-            }
-
-            using SqliteCommand MessagesGetCommand = connection.CreateCommand();
-            MessagesGetCommand.CommandText = """
-                SELECT Id FROM messages;
-                """;
-            
-            using SqliteDataReader MessagesReader = MessagesGetCommand.ExecuteReader();
-            while (MessagesReader.Read())
-            {
-                chat.MessagesIds.Add(MessagesReader.GetString(0));
-            }
-
             return true;
         }
         else
