@@ -53,7 +53,7 @@ public partial class ChatSelectionPage : ContentPage
         {
             if (menuItem.DataContext is Chat currentChat)
             {
-                _appService?.RemoveChat(currentChat);
+                _appService?.RemoveChat(currentChat.ChatName);
             }
         }
     }
