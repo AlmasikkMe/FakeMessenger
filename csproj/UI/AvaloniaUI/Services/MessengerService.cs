@@ -76,13 +76,10 @@ internal sealed class MessengerService : IAppService
         }
     }
 
-    public IEnumerable<User> EnumerateChatMembers(Chat chat)
+    public User GetContact(string username)
     {
-        foreach (string username in chat.MembersRepository.EnumerateKeys())
-        {
-            _messenger.ContactsRopository.TryGetValue(username, out User member);
-            yield return member;
-        }
+        _messenger.ContactsRopository.TryGetValue(username, out User member);
+        return member;
     }
 
     public void CreateContact(string username, string firstName, string lastName)

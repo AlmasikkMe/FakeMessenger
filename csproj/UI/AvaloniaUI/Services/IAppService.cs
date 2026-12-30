@@ -13,7 +13,7 @@ public interface IAppService
     ObservableCollection<Chat> Chats { get; }
     ObservableCollection<User> Contacts { get; }
 
-    IEnumerable<User> EnumerateChatMembers(Chat chat);
+    User GetContact(string username);
     void CreateContact(string username, string firstName, string lastName);
     void CreateGroup(string chatName, string groupName, List<string> membersUsernames);
     void CreatePersonalChat(User contact);
