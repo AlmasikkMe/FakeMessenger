@@ -1,12 +1,10 @@
-﻿using System.ComponentModel;
+﻿namespace FakeMessenger.Core.Entities;
 
-namespace FakeMessenger.Core.Entities;
-
-public struct Message(User sender)
+public readonly struct Message()
 {
-    public User Sender = sender;
-    public string Text = "";
-    public string Type = "text";
-    public DateTime DateTime = DateTime.Now;
-    public Guid Guid = Guid.CreateVersion7();
+    public required User Sender { get; init; }
+    public string Text { get; init; } = "";
+    public string Type { get; init; } = "text";
+    public DateTime DateTime { get; init; } = DateTime.Now;
+    public Guid Guid { get; init; } = Guid.CreateVersion7();
 }
