@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using FakeMessenger.Core.Entities;
+using FakeMessenger.Services;
 using FakeMessenger.UI.AvaloniaUI.Services;
 
 namespace FakeMessenger.UI.AvaloniaUI.Pages;
@@ -15,7 +16,7 @@ public partial class ChatPage : ContentPage
 {
     public ObservableCollection<Message> Messages { get; set; }
     private readonly Chat _chat;
-    private Message? _editing;
+    private Message? _editing = null;
     private IAppService? _appService;
     private INavigation? _navigation;
 
@@ -28,14 +29,15 @@ public partial class ChatPage : ContentPage
         Loaded += ChatPage_Loaded;
         Unloaded += ChatPage_Unloaded;
 
+        _editing = null;
         _chat = chat;
-        Messages = new(_chat.MessagesRepository.Get());
+        Messages = MessengerService.LoadFromRepository(chat.MessagesRepository);
 
         DataContext = this;
 
         InitializeComponent();
 
-        MessageSenderComboBox.ItemsSource = chat.MembersRepository.Get().Select(u => u.FullName);
+        MessageSenderComboBox.ItemsSource = chat.MembersRepository.EnumerateKeys();
         MessageSenderComboBox.SelectedIndex = 0;
     }
 
@@ -61,7 +63,7 @@ public partial class ChatPage : ContentPage
     {
         Application.Current?.Dispatcher.Invoke(() =>
             MessengerService.UpdateObservableCollection(
-                _chat.MessagesRepository.Get(), Messages, e
+                _chat.MessagesRepository, Messages, e
             )
         );
     }
@@ -82,7 +84,7 @@ public partial class ChatPage : ContentPage
 
     private void SendMessage()
     {
-        User sender = _chat.MembersRepository.Get().First(u => u.FullName == MessageSenderComboBox.SelectedItem.ToString());
+        string senderUsername = MessageSenderComboBox.SelectedItem?.ToString() ?? string.Empty;
         string text = MessageTextBox.Text.Trim();
         
         DateTime dateTime = DateTime.Now;
@@ -94,17 +96,13 @@ public partial class ChatPage : ContentPage
             return;
         }
 
-        if (_editing is null)
+        if (_editing is Message editingMessage)
         {
-            _appService.SendMessage(sender, _chat, text, dateTime: dateTime);
-        }
-        else
-        {
-            _editing.Text = text;
-            _editing.Sender = sender;
-            _editing.DateTime = dateTime;
+            _appService.RemoveMessage(editingMessage, _chat);
             _editing = null;
         }
+        
+        _appService.SendMessage(senderUsername, _chat, text, dateTime: dateTime);
 
         MessageTextBox.Clear();
     }
@@ -147,6 +145,6 @@ public partial class ChatPage : ContentPage
         List<Message> selected = MessagesListBox.SelectedItems.Cast<Message>().ToList();
 
         foreach (Message message in selected)
-            _chat.MessagesRepository.Remove(message);
+            _appService.RemoveMessage(message, _chat);
     }
 }
