@@ -48,7 +48,7 @@ internal sealed class MessengerService : IAppService
         
         return new(items);
     }
-    
+
     public static void UpdateObservableCollection<T>(IDatabaseRepository<T> sourceRepository,
                                                      ObservableCollection<T> collection, 
                                                      NotifyCollectionChangedEventArgs e)
@@ -73,6 +73,15 @@ internal sealed class MessengerService : IAppService
                     collection.Add(item);
                 }
                 break;
+        }
+    }
+
+    public IEnumerable<User> EnumerateChatMembers(Chat chat)
+    {
+        foreach (string username in chat.MembersRepository.EnumerateKeys())
+        {
+            _messenger.ContactsRopository.TryGetValue(username, out User member);
+            yield return member;
         }
     }
 
