@@ -80,22 +80,27 @@ internal sealed class MessengerService : IAppService
     {
         _messenger.ContactsRopository.Add(new(username, firstName, lastName));
     }
-    public void CreateGroup(string chatName, string groupName, List<User> members)
+    public void CreateGroup(string chatName, string groupName, List<string> membersUsernames)
     {
         Chat group = new(chatName, groupName);
-        foreach (User member in members) group.MembersRepository.Add(member);
+        foreach (string memberUsername in membersUsernames)
+        {
+            _messenger.ContactsRopository.TryGetValue(memberUsername, out User member);
+            group.MembersRepository.Add(member);
+        }
 
         _messenger.ChatsRepository.Add(group);
     }
     public void CreatePersonalChat(User contact)
     {
         Chat chat = new(contact.Username, contact.FullName);
-        chat.MembersRepository.Add(CurrentUser);
+        _messenger.ChatsRepository.Add(chat);
         chat.MembersRepository.Add(contact);
         _messenger.ChatsRepository.Add(chat);
     }
-    public void SendMessage(User sender, Chat chat, string text, string type = "text", DateTime? dateTime = null)
+    public void SendMessage(string senderUsername, Chat chat, string text, string type = "text", DateTime? dateTime = null)
     {
+        _messenger.ContactsRopository.TryGetValue(senderUsername, out User sender);
         Message message = new(sender) {
             Text = text,
             Type = type,
@@ -104,12 +109,12 @@ internal sealed class MessengerService : IAppService
 
         chat.MessagesRepository.Add(message);
     }
-    public void RemoveChat(Chat chat)
+    public void RemoveChat(string chatName)
     {
-        _messenger.ChatsRepository.Remove(chat.ChatName);
+        _messenger.ChatsRepository.Remove(chatName);
     }
-    public void RemoveContact(User contact)
+    public void RemoveContact(string contactUsername)
     {
-        _messenger.ContactsRopository.Remove(contact.Username);
+        _messenger.ContactsRopository.Remove(contactUsername);
     }
 }

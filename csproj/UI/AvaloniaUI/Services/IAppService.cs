@@ -14,9 +14,9 @@ public interface IAppService
     ObservableCollection<User> Contacts { get; }
 
     void CreateContact(string username, string firstName, string lastName);
-    void CreateGroup(string chatName, string groupName, List<User> members);
+    void CreateGroup(string chatName, string groupName, List<string> membersUsernames);
     void CreatePersonalChat(User contact);
-    void SendMessage(User sender, Chat chat, string text, string type = "text", DateTime? dateTime = null);
-    void RemoveChat(Chat chat);
-    void RemoveContact(User contact);
+    void SendMessage(string senderUsername, Chat chat, string text, string type = "text", DateTime? dateTime = null);
+    void RemoveChat(string chatname);
+    void RemoveContact(string username);
 }
