@@ -1,7 +1,6 @@
 ﻿using System.Data;
 using Avalonia.Input;
 using FakeMessenger.Core.DatabaseRepositories;
-using FakeMessenger.Core.Repositories;
 
 namespace FakeMessenger.Core.Entities;
 
