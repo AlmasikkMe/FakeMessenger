@@ -83,9 +83,6 @@ public class ConsoleUI : IUserInterface
             { "Удалить чат", () => _messenger.ChatsRepository.Remove(ChooseChat("Выберите чат для удаления").ChatName) },
             { "Удалить контакт", () => _messenger.ContactsRopository.Remove(ChooseContact("Выберите контакт для удаления", excludedUsernames: null).Username) },
             { "Создать чат с контактом", CreateContactChat },
-#if WINDOWS
-            { "Перейти в WpfUI-режим",  OpenWpf },
-#endif
             { "Перейти в AvaloniaUI-режим",  OpenAvalonia}
         };
 
@@ -113,7 +110,7 @@ public class ConsoleUI : IUserInterface
         Dictionary<string, Action> menuActions = new()
         {
             { "Посмотреть выбранное сообщение", () => { Console.WriteLine(MessageToString(message)); } },
-            { "Удалить сообщение", () => { chat.MessagesRepository.Remove(message); _isInMenu = false; } },
+            { "Удалить сообщение", () => { chat.MessagesRepository.Remove(message.Guid.ToString()); _isInMenu = false; } },
         };
 
         ShowMenu(prompt, menuActions, "Вернуться в чат");
@@ -123,8 +120,9 @@ public class ConsoleUI : IUserInterface
     {
         Dictionary<string, Message> messages = [];
 
-        foreach (var message in chat.MessagesRepository.Get())
+        foreach (var messageId in chat.MessagesRepository.EnumerateKeys())
         {  
+            chat.MessagesRepository.TryGetValue(messageId, out Message message);
             messages.Add(MessageToString(message), message);
         }
 
@@ -274,7 +272,7 @@ public class ConsoleUI : IUserInterface
         string? userInput;
         Console.WriteLine("Введите / на любом из следующих этапов для выхода");
 
-        sender ??= ChooseUser(chat.MembersRepository.Get().Where(u => !u.IsDeleted).ToList(), "Выберете отправителя");
+        sender ??= ChooseUser(chat.MembersRepository.EnumerateKeys().ToList(), "Выберете отправителя");
 
         while (string.IsNullOrWhiteSpace(text))
         {
@@ -346,16 +344,4 @@ public class ConsoleUI : IUserInterface
         Console.WriteLine("Вы можете продолжать использовать это окно");
         Console.Read();
     }
-
-#if WINDOWS
-    public void OpenWpf()
-    {
-        WpfUI.WpfUI wpfUI = new(_messenger);
-        wpfUI.Run(isJoin: false);
-        Console.WriteLine("Окно с интерфейсом открыто");
-        Console.WriteLine("Во избежание закрытия окна с интерфейсом не закрывайте окно консоли");
-        Console.WriteLine("Вы можете продолжать использовать это окно");
-        Console.Read();
-    }
-#endif
 }
