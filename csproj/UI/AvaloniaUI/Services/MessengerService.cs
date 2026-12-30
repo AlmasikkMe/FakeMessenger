@@ -27,18 +27,6 @@ internal sealed class MessengerService : IAppService
         _messenger.ContactsRopository.CollectionChanged += UpdateContacts;
     }
 
-    private ObservableCollection<T> LoadFromRepository<T>(IDatabaseRepository<T> repository)
-    {
-        IEnumerable<string> keys = repository.EnumerateKeys();
-        IEnumerable<T> items = keys.Select(chatname =>
-        {
-            repository.TryGetValue(chatname, out T item);
-            return item;
-        });
-        
-        return new(items);
-    }
-
     private void UpdateChats(object? sender, NotifyCollectionChangedEventArgs e)
     {
         Application.Current?.Dispatcher.Invoke(() => UpdateObservableCollection(_messenger.ChatsRepository, Chats, e));
@@ -49,6 +37,18 @@ internal sealed class MessengerService : IAppService
         Application.Current?.Dispatcher.Invoke(() => UpdateObservableCollection(_messenger.ContactsRopository, Contacts, e));
     }
 
+    public static ObservableCollection<T> LoadFromRepository<T>(IDatabaseRepository<T> repository)
+    {
+        IEnumerable<string> keys = repository.EnumerateKeys();
+        IEnumerable<T> items = keys.Select(chatname =>
+        {
+            repository.TryGetValue(chatname, out T item);
+            return item;
+        });
+        
+        return new(items);
+    }
+    
     public static void UpdateObservableCollection<T>(IDatabaseRepository<T> sourceRepository,
                                                      ObservableCollection<T> collection, 
                                                      NotifyCollectionChangedEventArgs e)
